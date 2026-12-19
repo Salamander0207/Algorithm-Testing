@@ -7,7 +7,11 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 )
+
+// SolveFunc is the function signature used to solve one problem part.
+type SolveFunc = func([]string) (any, error)
 
 // ProblemSolver describes the two solutions for an Advent of Code problem.
 // CLI-discovered solver packages expose a zero-value type named Solver that
@@ -43,38 +47,37 @@ func Run(
 	name string,
 	part1Path string,
 	part2Path string,
-	problem ProblemSolver,
+	problemSolver ProblemSolver,
 	out io.Writer,
 ) error {
 	if out == nil {
 		return fmt.Errorf("output writer is nil")
 	}
-	if problem == nil {
+	if problemSolver == nil {
 		return fmt.Errorf("problem is nil")
 	}
 
-	part1Lines, err := ReadLines(part1Path)
-	if err != nil {
-		return fmt.Errorf("read %s part 1 input: %w", name, err)
+	if err := runPart(name, 1, part1Path, problemSolver.Part1, out); err != nil {
+		return err
 	}
-	part1Output, err := problem.Part1(part1Lines)
+	return runPart(name, 2, part2Path, problemSolver.Part2, out)
+}
+
+func runPart(name string, part int, path string, solve SolveFunc, out io.Writer) error {
+	lines, err := ReadLines(path)
 	if err != nil {
-		return fmt.Errorf("run %s part 1: %w", name, err)
-	}
-	if _, err := fmt.Fprintf(out, "%s Part 1: %v\n", name, part1Output); err != nil {
-		return fmt.Errorf("write %s part 1 result: %w", name, err)
+		return fmt.Errorf("read %s part %d input: %w", name, part, err)
 	}
 
-	part2Lines, err := ReadLines(part2Path)
+	started := time.Now()
+	output, err := solve(lines)
+	runtime := time.Since(started)
 	if err != nil {
-		return fmt.Errorf("read %s part 2 input: %w", name, err)
+		return fmt.Errorf("run %s part %d (runtime %s): %w", name, part, runtime, err)
 	}
-	part2Output, err := problem.Part2(part2Lines)
-	if err != nil {
-		return fmt.Errorf("run %s part 2: %w", name, err)
+	if _, err := fmt.Fprintf(out, "%s Part %d: %v (runtime: %s)\n", name, part, output, runtime); err != nil {
+		return fmt.Errorf("write %s part %d result: %w", name, part, err)
 	}
-	if _, err := fmt.Fprintf(out, "%s Part 2: %v\n", name, part2Output); err != nil {
-		return fmt.Errorf("write %s part 2 result: %w", name, err)
-	}
+
 	return nil
 }
