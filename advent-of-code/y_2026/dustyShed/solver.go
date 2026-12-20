@@ -36,18 +36,18 @@ func createFreqList(data []int) []Entry {
 
 type Solver struct{}
 
-func (Solver) Part1(lines []string) (any, error) {
+func (Solver) Part1(lines []string) any {
 	data := parse(lines)
 
 	freqList := createFreqList(data)
 	topFreqs := freqList[:3]
-	return int64(topFreqs[0].k) * int64(topFreqs[1].k) * int64(topFreqs[2].k), nil
+	return int64(topFreqs[0].k) * int64(topFreqs[1].k) * int64(topFreqs[2].k)
 }
 
-func (Solver) Part2(lines []string) (any, error) {
+func (Solver) Part2(lines []string) any {
 	data := parse(lines)
 
 	freqList := createFreqList(data)
 	bottomFreqs := freqList[len(freqList)-3:]
-	return int64(bottomFreqs[0].k) * int64(bottomFreqs[1].k) * int64(bottomFreqs[2].k), nil
+	return int64(bottomFreqs[0].k) * int64(bottomFreqs[1].k) * int64(bottomFreqs[2].k)
 }

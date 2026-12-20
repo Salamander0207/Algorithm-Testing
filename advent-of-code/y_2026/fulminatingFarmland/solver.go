@@ -28,14 +28,14 @@ func followInstructions(instructions string) (pos int) {
 
 type Solver struct{}
 
-func (Solver) Part1(lines []string) (any, error) {
+func (Solver) Part1(lines []string) any {
 	instructions := lines[0]
 
 	pos := followInstructions(instructions)
-	return pos, nil
+	return pos
 }
 
-func (Solver) Part2(lines []string) (any, error) {
+func (Solver) Part2(lines []string) any {
 	instructions := lines[0]
 
 	instructionFreqs := make(map[rune]int)
@@ -61,5 +61,5 @@ func (Solver) Part2(lines []string) (any, error) {
 	}
 
 	pos := followInstructions(sb.String())
-	return pos, nil
+	return pos
 }

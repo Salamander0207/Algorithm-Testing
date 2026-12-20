@@ -11,14 +11,14 @@ import (
 )
 
 // SolveFunc is the function signature used to solve one problem part.
-type SolveFunc = func([]string) (any, error)
+type SolveFunc = func([]string) any
 
 // ProblemSolver describes the two solutions for an Advent of Code problem.
 // CLI-discovered solver packages expose a zero-value type named Solver that
 // implements this interface.
 type ProblemSolver interface {
-	Part1([]string) (any, error)
-	Part2([]string) (any, error)
+	Part1([]string) any
+	Part2([]string) any
 }
 
 // ReadLines reads a text file as lines, handling both Unix and Windows line
@@ -70,11 +70,8 @@ func runPart(name string, part int, path string, solve SolveFunc, out io.Writer)
 	}
 
 	started := time.Now()
-	output, err := solve(lines)
+	output := solve(lines)
 	runtime := time.Since(started)
-	if err != nil {
-		return fmt.Errorf("run %s part %d (runtime %s): %w", name, part, runtime, err)
-	}
 	if _, err := fmt.Fprintf(out, "%s Part %d: %v (runtime: %s)\n", name, part, output, runtime); err != nil {
 		return fmt.Errorf("write %s part %d result: %w", name, part, err)
 	}
